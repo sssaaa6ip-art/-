@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Interactive Quiz</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+}
+
+.container{
+  background:#111;
+  width:90%;
+  max-width:700px;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 0 30px rgba(0,0,0,0.6);
+  text-align:center;
+}
+
+h1{
+  margin-bottom:10px;
+}
+
+#progress{
+  margin-bottom:15px;
+  font-size:14px;
+  color:#aaa;
+}
+
+#question{
+  font-size:22px;
+  margin:20px 0;
+}
+
+.answers button{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:none;
+  border-radius:10px;
+  background:#222;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.answers button:hover{
+  background:#333;
+}
+
+.answers button.correct{
+  background:#2ecc71;
+}
+
+.answers button.wrong{
+  background:#e74c3c;
+}
+
+#nextBtn{
+  margin-top:15px;
+  padding:10px 25px;
+  border:none;
+  border-radius:20px;
+  background:#3498db;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  display:none;
+}
+
+#nextBtn:hover{
+  background:#2980b9;
+}
+
+#result{
+  font-size:22px;
+  margin-top:20px;
+}
+
+footer{
+  margin-top:25px;
+  font-size:13px;
+  color:#888;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Math Quiz</h1>
+<div id="progress"></div>
+<div id="question"></div>
+
+<div class="answers" id="answers"></div>
+
+<button id="nextBtn">Next</button>
+
+<div id="result"></div>
+
+<footer>
+Programmed by Ali Adnan
+</footer>
+
+</div>
+
+<script>
+const quiz=[
+
+{q:"Find d/dx of y = x²",a:["2x","x","x²","1"],c:0},
+{q:"Find d/dx of y = sin x",a:["cos x","-cos x","sin x","-sin x"],c:0},
+{q:"Find d/dx of y = cos x",a:["-sin x","sin x","cos x","-cos x"],c:0},
+{q:"Find d/dx of y = √x",a:["1/(2√x)","2√x","√x","1/x"],c:0},
+{q:"Find domain of y = √(x+4)",a:["x≥-4","x>-4","x≤-4","All real"],c:0},
+{q:"Find range of y = x²",a:["y≥0","y≤0","All real","y>0"],c:0},
+{q:"Solve: 2x=10",a:["5","10","2","8"],c:0},
+{q:"Solve: x+7=12",a:["5","7","12","19"],c:0},
+{q:"Find d/dx of y = e^x",a:["e^x","x","1","0"],c:0},
+{q:"Find d/dx of y = ln x",a:["1/x","x","ln x","0"],c:0},
+{q:"Find domain of y = 1/x",a:["x≠0","x>0","x<0","All"],c:0},
+{q:"Find: 5²",a:["25","10","20","15"],c:0},
+{q:"Solve: x²=9",a:["±3","3","-3","0"],c:0},
+{q:"Find slope of y=3x+2",a:["3","2","1","0"],c:0},
+{q:"Find y when x=2 in y=2x+1",a:["5","4","3","6"],c:0},
+{q:"Simplify: √16",a:["4","8","2","16"],c:0},
+{q:"Solve: 4x=20",a:["5","4","10","2"],c:0},
+{q:"Find d/dx of y=5x",a:["5","x","1","0"],c:0},
+{q:"Find: 10% of 50",a:["5","10","15","20"],c:0},
+{q:"Find domain of y=√(9-x)",a:["x≤9","x≥9","All","x≠9"],c:0}
+];
+
+let index=0;
+let score=0;
+let locked=false;
+
+const question=document.getElementById("question");
+const answers=document.getElementById("answers");
+const nextBtn=document.getElementById("nextBtn");
+const progress=document.getElementById("progress");
+const result=document.getElementById("result");
+
+function load(){
+  locked=false;
+  nextBtn.style.display="none";
+  answers.innerHTML="";
+
+  progress.innerText=`Question ${index+1} of ${quiz.length}`;
+  question.innerText=quiz[index].q;
+
+  quiz[index].a.forEach((ans,i)=>{
+    const btn=document.createElement("button");
+    btn.innerText=ans;
+    btn.onclick=()=>select(btn,i);
+    answers.appendChild(btn);
+  });
+}
+
+function select(btn,i){
+  if(locked) return;
+  locked=true;
+
+  const correct=quiz[index].c;
+  const buttons=answers.children;
+
+  if(i===correct){
+    btn.classList.add("correct");
+    score++;
+  }else{
+    btn.classList.add("wrong");
+    buttons[correct].classList.add("correct");
+  }
+
+  nextBtn.style.display="inline-block";
+}
+
+nextBtn.onclick=()=>{
+  index++;
+  if(index<quiz.length){
+    load();
+  }else{
+    showResult();
+  }
+};
+
+function showResult(){
+  question.innerText="Quiz Finished!";
+  answers.innerHTML="";
+  progress.innerText="";
+  nextBtn.style.display="none";
+
+  result.innerHTML=`Your Score: <b>${score}</b> / ${quiz.length}`;
+}
+
+load();
+</script>
+
+</body>
+</html>
